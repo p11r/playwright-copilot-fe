@@ -1,0 +1,73 @@
+<main class="game-shell">
+  <section class="game" aria-labelledby="game-title">
+    <header class="game__header">
+      <p class="eyebrow">Stockfish Chess</p>
+      <h1 id="game-title">Schachpartie</h1>
+      <p class="status" data-testid="game-status">
+        {{ gameStatus() }}
+      </p>
+    </header>
+
+    <p class="player-sides" data-testid="player-sides">
+      Mensch: Weiß · Stockfish: Schwarz
+    </p>
+
+    <div class="board" data-testid="board" role="grid" aria-label="Schachbrett, Weiß unten">
+      @for (square of squares(); track square.name) {
+        <button
+          class="square"
+          [class.square--light]="square.color === 'light'"
+          [class.square--dark]="square.color === 'dark'"
+          [class.square--selected]="selectedSquare() === square.name"
+          [attr.data-testid]="'square-' + square.name"
+          [attr.aria-label]="
+            square.piece ? square.name + ', ' + square.piece.label : square.name + ', leeres Feld'
+          "
+          role="gridcell"
+          type="button"
+          (click)="selectSquare(square.name)"
+        >
+          @if (square.piece; as piece) {
+            <svg
+              class="piece"
+              [attr.data-testid]="'piece-' + piece.color + '-' + piece.type"
+              viewBox="0 0 100 100"
+              role="img"
+              [attr.aria-label]="piece.label"
+            >
+              <image
+                [attr.href]="pieceAsset(piece)"
+                x="0"
+                y="0"
+                width="100"
+                height="100"
+                preserveAspectRatio="xMidYMid meet"
+              />
+            </svg>
+          }
+        </button>
+      }
+    </div>
+
+    <ol class="move-list" data-testid="move-list" aria-label="Zugliste">
+      @for (move of moves(); track $index) {
+        <li>{{ move }}</li>
+      }
+    </ol>
+
+    <p class="engine-status" data-testid="engine-status">
+      {{
+        engineStatus() === 'ready'
+          ? 'Stockfish: Bereit'
+          : engineStatus() === 'analyzing'
+            ? 'Stockfish: Analyse läuft'
+            : engineStatus() === 'cancelled'
+              ? 'Stockfish: Abgebrochen'
+              : engineStatus() === 'error'
+                ? 'Stockfish: Fehler'
+                : 'Stockfish: Wird geladen'
+      }}
+    </p>
+
+  </section>
+</main>

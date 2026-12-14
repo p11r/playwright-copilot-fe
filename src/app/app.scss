@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.game-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.game {
+  width: min(100%, 42rem);
+}
+
+.game__header {
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  color: #172033;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+.status,
+.engine-status {
+  color: #475569;
+  text-align: center;
+}
+
+.status {
+  margin: 0.5rem 0 0;
+}
+
+.player-sides {
+  margin: 0 0 1rem;
+  color: #475569;
+  text-align: center;
+}
+
+.engine-status {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.5rem solid #172033;
+  border-radius: 0.5rem;
+  box-shadow: 0 1.5rem 3rem rgb(15 23 42 / 18%);
+}
+
+.square {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.square:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 0.25rem solid #facc15;
+  outline-offset: -0.25rem;
+}
+
+.square--light {
+  background: #f0d9b5;
+}
+
+.square--dark {
+  background: #b58863;
+}
+
+.square--selected {
+  outline: 0.25rem solid #facc15;
+  outline-offset: -0.25rem;
+}
+
+.piece {
+  width: 84%;
+  height: 84%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: #172033;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.piece image {
+  pointer-events: none;
+}
+
+.move-list {
+  display: flex;
+  gap: 1rem;
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: #172033;
+  list-style-position: inside;
+}
