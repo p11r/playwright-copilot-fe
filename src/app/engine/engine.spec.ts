@@ -24,9 +24,7 @@ class FakeWorker implements WorkerLike {
 
 describe('stockfish engine adapter', () => {
   it('resolves the worker below the configured application base path', () => {
-    expect(
-      resolveStockfishWorkerUrl('https://p11r.github.io/playwright-copilot-fe/'),
-    ).toBe(
+    expect(resolveStockfishWorkerUrl('https://p11r.github.io/playwright-copilot-fe/')).toBe(
       'https://p11r.github.io/playwright-copilot-fe/stockfish/stockfish-19-lite-single.js',
     );
   });
@@ -68,7 +66,11 @@ describe('stockfish engine adapter', () => {
     const analysis = client.analyze('8/8/8/8/8/8/4K3/7k w - - 0 1', 8);
     expect(worker.commands).toEqual([
       'uci',
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 1400',
       'isready',
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 1400',
       'position fen 8/8/8/8/8/8/4K3/7k w - - 0 1',
       'go depth 8',
     ]);
@@ -81,6 +83,20 @@ describe('stockfish engine adapter', () => {
       score: { kind: 'cp', value: 18 },
       principalVariation: ['e2e3'],
     });
+  });
+
+  it('applies a changed ELO through UCI options', () => {
+    const worker = new FakeWorker();
+    const client = new StockfishEngineClient(() => worker);
+    worker.emit('uciok');
+    worker.emit('readyok');
+
+    client.setElo(1800);
+
+    expect(worker.commands.slice(-2)).toEqual([
+      'setoption name UCI_LimitStrength value true',
+      'setoption name UCI_Elo value 1800',
+    ]);
   });
 
   it('cancels stale analysis when a newer position is analyzed', async () => {

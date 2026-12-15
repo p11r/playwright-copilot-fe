@@ -50,6 +50,31 @@ h1 {
   text-align: center;
 }
 
+.engine-elo-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #172033;
+  font-weight: 600;
+}
+
+.engine-elo-control select {
+  border: 1px solid #94a3b8;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}
+
+.engine-elo-value {
+  margin: 0.5rem 0 1rem;
+  color: #475569;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
 .engine-status {
   margin: 1rem 0 0;
   font-size: 0.875rem;

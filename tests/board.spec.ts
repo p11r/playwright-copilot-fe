@@ -13,10 +13,9 @@ test.describe('chess board', () => {
   test('shows a terminal Stockfish status', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByTestId('engine-status')).toHaveText(
-      /Stockfish: (Bereit|Fehler)/,
-      { timeout: 10000 },
-    );
+    await expect(page.getByTestId('engine-status')).toHaveText(/Stockfish: (Bereit|Fehler)/, {
+      timeout: 10000,
+    });
   });
 
   test('shows fixed human and Stockfish sides without selection controls', async ({ page }) => {
@@ -26,6 +25,22 @@ test.describe('chess board', () => {
     await expect(page.getByTestId('game-mode')).toHaveCount(0);
     await expect(page.getByTestId('human-color')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Stellung analysieren' })).toHaveCount(0);
+  });
+
+  test('allows selecting a Stockfish ELO from 1000 to 2000 in 100-point steps', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const elo = page.getByTestId('engine-elo');
+    await expect(elo).toHaveValue('1400');
+    await expect(elo.locator('option')).toHaveCount(11);
+    await expect(elo.locator('option').first()).toHaveAttribute('value', '1000');
+    await expect(elo.locator('option').last()).toHaveAttribute('value', '2000');
+
+    await elo.selectOption('1800');
+    await expect(elo).toHaveValue('1800');
+    await expect(page.getByTestId('engine-elo-value')).toHaveText('Stockfish-ELO: 1800');
   });
 
   test('keeps every square square and scales pieces inside their squares', async ({ page }) => {
@@ -68,9 +83,10 @@ test.describe('chess board', () => {
   test('renders every piece from the downloaded Cburnett SVG set', async ({ page }) => {
     await page.goto('/');
 
-    const pieceAssets = await page.getByRole('img').locator('image').evaluateAll((images) =>
-      images.map((image) => image.getAttribute('href')),
-    );
+    const pieceAssets = await page
+      .getByRole('img')
+      .locator('image')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('href')));
 
     expect(pieceAssets).toHaveLength(32);
     expect(pieceAssets.every((asset) => asset?.startsWith('pieces/cburnett/'))).toBe(true);
@@ -149,5 +165,4 @@ test.describe('chess board', () => {
     await expect(page.getByTestId('game-status')).toHaveText('Ungültiger Zug');
     await expect(page.getByTestId('move-list')).toBeEmpty();
   });
-
 });

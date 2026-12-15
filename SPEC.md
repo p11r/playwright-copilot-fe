@@ -34,6 +34,8 @@ Der erste spielbare Modus ist Mensch gegen Stockfish. Die Engine-Anzeige bleibt 
 - Helle und dunkle Felder sind eindeutig unterscheidbar; der Kontrast bleibt für Tastaturfokus und farbfehlsichtige Nutzer ausreichend.
 - Die Orientierung ist standardmäßig Weiß unten: `a1` liegt unten links aus Sicht von Weiß.
 - Koordinaten werden sichtbar oder über zugängliche Beschriftungen eindeutig vermittelt.
+- Die Spielstärke von Stockfish kann über eine zugängliche Auswahlbox in 100er-Schritten von 1000 bis 2000 eingestellt werden.
+- Die Auswahlbox startet mit ELO 1400 und zeigt den aktuell gewählten Wert sichtbar an.
 
 ### 3.2 Spielablauf
 
@@ -48,6 +50,8 @@ Der erste spielbare Modus ist Mensch gegen Stockfish. Die Engine-Anzeige bleibt 
 
 - Stockfish läuft in einem Web Worker, damit die UI während der Analyse reaktionsfähig bleibt.
 - Die Engine erhält die aktuelle Stellung in einer standardisierten Notation (FEN/Position-Command).
+- Die Engine erhält die konfigurierte Spielstärke über `UCI_LimitStrength` und `UCI_Elo`.
+- Eine Änderung der ELO wird direkt übernommen und gilt ab dem nächsten Engine-Zug; die laufende Partie wird nicht zurückgesetzt.
 - Analyseergebnisse werden dem UI als klar typisierte Nachrichten geliefert.
 - Engine-Fehler, Ladefehler und Abbruch werden als eigener Zustand dargestellt; sie dürfen nicht still verschluckt werden.
 - Die Engine ist kein Bestandteil der Regelvalidierung. Legale Züge werden durch ein deterministisches Schach-Regelmodell entschieden.
@@ -76,7 +80,7 @@ Der erste spielbare Modus ist Mensch gegen Stockfish. Die Engine-Anzeige bleibt 
 
 ### 4.2 Zustandsfluss
 
-`Benutzeraktion → Spielzustand/Regelmodell → neue Stellung → UI-Signal-Update → Engine-Analyse`
+`Benutzeraktion → Spielzustand/Regelmodell → neue Stellung → UI-Signal-Update → Engine-Konfiguration/Analyse`
 
 Die aktuelle Stellung ist die Quelle der Wahrheit. Brettdarstellung, Zugliste, aktive Seite und Engine-Anfrage werden daraus abgeleitet; sie werden nicht unabhängig nebeneinander mutiert.
 
@@ -96,6 +100,7 @@ Die aktuelle Stellung ist die Quelle der Wahrheit. Brettdarstellung, Zugliste, a
   - `square-a1` bis `square-h8`
   - `piece-white-king`, `piece-black-pawn` und entsprechende Figurenmerkmale als semantische Test-Locators; Feld-IDs bleiben eindeutig
   - `move-list`, `game-status`, `engine-status`, `new-game`
+  - `engine-elo`, `engine-elo-value`
 - Ein Feld ist als interaktives Element mit zugänglichem Namen wie `a1, weißes Feld` oder `e4, schwarzes Feld` bedienbar.
 - Tests beschreiben Nutzerverhalten, zum Beispiel „Weiß zieht den Bauern von e2 nach e4“, nicht interne Methodenaufrufe.
 - Page Objects/Fixtures werden nur für wiederverwendbare Abläufe verwendet; fachliche Assertions bleiben im Test.
@@ -116,6 +121,7 @@ Die aktuelle Stellung ist die Quelle der Wahrheit. Brettdarstellung, Zugliste, a
 - Ein Playwright-Test führt `e2-e4` über die Benutzeroberfläche aus und verifiziert Brett, aktive Seite und Zugliste.
 - Ein ungültiger Zug verändert die Stellung nicht und zeigt einen verständlichen Status.
 - Ein Browser-Smoke-Test verifiziert, dass Stockfish geladen wird und mindestens einen Engine-Status ohne UI-Blockierung liefert.
+- Ein Playwright-Test verifiziert die ELO-Auswahl mit den Werten 1000 bis 2000, dem Startwert 1400 und der direkten sichtbaren Aktualisierung.
 - Die gezielten Playwright-Tests und die vorhandenen Unit-/Lint-/Build-Prüfungen laufen erfolgreich.
 
 ## 8. Offene Produktentscheidungen
@@ -125,5 +131,7 @@ Die folgenden Punkte werden vor der Implementierung des jeweiligen Bereichs ents
 - Die erste Implementierungsphase verwendet Mensch gegen Stockfish.
 - Figuren werden als SVG dargestellt.
 - Die Engine-Anzeige zeigt zunächst nur Statuszustände.
+- Die ELO-Auswahl verwendet 1400 als Startwert und 1000 bis 2000 in 100er-Schritten.
+- ELO-Änderungen gelten ab dem nächsten Engine-Zug und setzen die Partie nicht zurück.
 - Playwright läuft im MVP gegen Chromium.
 

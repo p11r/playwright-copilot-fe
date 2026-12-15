@@ -1,8 +1,6 @@
 export type EngineStatus = 'loading' | 'ready' | 'analyzing' | 'cancelled' | 'error';
 
-export type EngineScore =
-  | { kind: 'cp'; value: number }
-  | { kind: 'mate'; value: number };
+export type EngineScore = { kind: 'cp'; value: number } | { kind: 'mate'; value: number };
 
 export interface EngineAnalysis {
   bestMove: string | null;
@@ -10,9 +8,15 @@ export interface EngineAnalysis {
   principalVariation?: string[];
 }
 
+export const STOCKFISH_ELO_VALUES = [
+  1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000,
+] as const;
+export type StockfishElo = (typeof STOCKFISH_ELO_VALUES)[number];
+
 export interface EngineClient {
   readonly status: EngineStatus;
   onStatusChange(listener: (status: EngineStatus) => void): () => void;
+  setElo(elo: StockfishElo): void;
   analyze(fen: string, depth?: number): Promise<EngineAnalysis>;
   cancel(): void;
   dispose(): void;
@@ -80,6 +84,7 @@ function parseScore(line: string): EngineScore | undefined {
 export class StockfishEngineClient implements EngineClient {
   private readonly worker: WorkerLike;
   private currentStatus: EngineStatus = 'loading';
+  private currentElo: StockfishElo = 1400;
   private pending:
     | {
         resolve: (analysis: EngineAnalysis) => void;
@@ -122,6 +127,13 @@ export class StockfishEngineClient implements EngineClient {
     return () => this.statusListeners.delete(listener);
   }
 
+  setElo(elo: StockfishElo): void {
+    this.currentElo = elo;
+    if (this.currentStatus === 'ready' || this.currentStatus === 'cancelled') {
+      this.sendEloOptions();
+    }
+  }
+
   analyze(fen: string, depth = 12): Promise<EngineAnalysis> {
     if (
       this.currentStatus !== 'ready' &&
@@ -141,6 +153,7 @@ export class StockfishEngineClient implements EngineClient {
     });
 
     this.setStatus('analyzing');
+    this.sendEloOptions();
     this.worker.postMessage(`position fen ${fen}`);
     this.worker.postMessage(`go depth ${depth}`);
     return promise;
@@ -165,6 +178,7 @@ export class StockfishEngineClient implements EngineClient {
   private handleMessage(line: string): void {
     const message = parseUciLine(line);
     if (message.type === 'uciok') {
+      this.sendEloOptions();
       this.worker.postMessage('isready');
       return;
     }
@@ -184,6 +198,11 @@ export class StockfishEngineClient implements EngineClient {
       pending.resolve(pending.analysis);
       this.setStatus('ready');
     }
+  }
+
+  private sendEloOptions(): void {
+    this.worker.postMessage('setoption name UCI_LimitStrength value true');
+    this.worker.postMessage(`setoption name UCI_Elo value ${this.currentElo}`);
   }
 
   private rejectPending(error: Error): void {
@@ -206,6 +225,7 @@ export class StockfishEngineClient implements EngineClient {
 
 export class FakeEngineClient implements EngineClient {
   readonly status: EngineStatus = 'ready';
+  currentElo: StockfishElo = 1400;
   private statusListeners = new Set<(status: EngineStatus) => void>();
 
   constructor(private readonly result: EngineAnalysis = { bestMove: null }) {}
@@ -213,6 +233,10 @@ export class FakeEngineClient implements EngineClient {
   onStatusChange(listener: (status: EngineStatus) => void): () => void {
     this.statusListeners.add(listener);
     return () => this.statusListeners.delete(listener);
+  }
+
+  setElo(elo: StockfishElo): void {
+    this.currentElo = elo;
   }
 
   analyze(_fen: string, _depth = 12): Promise<EngineAnalysis> {

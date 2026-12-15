@@ -19,6 +19,8 @@ class DeferredEngineClient implements EngineClient {
     return () => {};
   }
 
+  setElo(): void {}
+
   analyze(): Promise<EngineAnalysis> {
     return new Promise((resolve, reject) => {
       this.requests.push({ resolve, reject });

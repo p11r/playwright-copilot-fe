@@ -8,9 +8,23 @@
       </p>
     </header>
 
-    <p class="player-sides" data-testid="player-sides">
-      Mensch: Weiß · Stockfish: Schwarz
-    </p>
+    <p class="player-sides" data-testid="player-sides">Mensch: Weiß · Stockfish: Schwarz</p>
+
+    <label class="engine-elo-control" for="engine-elo">
+      Stockfish-Spielstärke
+      <select
+        id="engine-elo"
+        data-testid="engine-elo"
+        aria-label="Stockfish-ELO"
+        [value]="engineElo()"
+        (change)="changeEngineElo($event)"
+      >
+        @for (elo of engineEloValues; track elo) {
+          <option [value]="elo" [selected]="engineElo() === elo">{{ elo }}</option>
+        }
+      </select>
+    </label>
+    <p class="engine-elo-value" data-testid="engine-elo-value">Stockfish-ELO: {{ engineElo() }}</p>
 
     <div class="board" data-testid="board" role="grid" aria-label="Schachbrett, Weiß unten">
       @for (square of squares(); track square.name) {
@@ -68,6 +82,5 @@
                 : 'Stockfish: Wird geladen'
       }}
     </p>
-
   </section>
 </main>

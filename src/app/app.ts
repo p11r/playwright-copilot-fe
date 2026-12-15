@@ -14,6 +14,8 @@ import {
 } from './chess/chess';
 import {
   StockfishEngineClient,
+  STOCKFISH_ELO_VALUES,
+  type StockfishElo,
   type EngineClient,
   type EngineStatus,
 } from './engine/engine';
@@ -46,6 +48,8 @@ export class App implements OnDestroy {
   protected readonly invalidMove = signal(false);
   protected readonly engineStatus = signal<EngineStatus>('loading');
   protected readonly engineResult = signal<string | null>(null);
+  protected readonly engineElo = signal<StockfishElo>(1400);
+  protected readonly engineEloValues = STOCKFISH_ELO_VALUES;
   private readonly engineFactory = inject(ENGINE_CLIENT_FACTORY);
   private engineClient?: EngineClient;
   private analysisVersion = 0;
@@ -148,6 +152,18 @@ export class App implements OnDestroy {
     this.selectedSquare.set(square?.piece?.color === this.activeColor() ? name : null);
   }
 
+  protected setEngineElo(elo: StockfishElo): void {
+    this.engineElo.set(elo);
+    this.engineClient?.setElo(elo);
+  }
+
+  protected changeEngineElo(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    if (STOCKFISH_ELO_VALUES.includes(value as StockfishElo)) {
+      this.setEngineElo(value as StockfishElo);
+    }
+  }
+
   protected pieceAsset(piece: Piece): string {
     const typeCode = {
       king: 'K',
@@ -233,12 +249,8 @@ export class App implements OnDestroy {
     const promotion = bestMove[4];
     if (promotion) {
       move.promotion = { q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[promotion] as
-        | 'queen'
-        | 'rook'
-        | 'bishop'
-        | 'knight';
+        'queen' | 'rook' | 'bishop' | 'knight';
     }
     return move;
   }
-
 }
