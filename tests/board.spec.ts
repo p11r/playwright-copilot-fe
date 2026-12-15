@@ -154,6 +154,62 @@ test.describe('chess board', () => {
     await expect(page.getByTestId('square-e4')).not.toHaveClass(/square--selected/);
   });
 
+  test('restarts the game after confirmation and keeps the ELO', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('engine-status')).toHaveText('Stockfish: Bereit', {
+      timeout: 10000,
+    });
+    await page.getByTestId('engine-elo').selectOption('1800');
+    await page.getByTestId('square-e2').click();
+    await page.getByTestId('square-e4').click();
+    await expect(page.getByTestId('move-list').locator('li')).toHaveCount(2, {
+      timeout: 15000,
+    });
+
+    await page.getByRole('button', { name: 'Neustart' }).click();
+    await expect(page.getByTestId('restart-confirm')).toBeVisible();
+    await page.getByTestId('restart-confirm').click();
+
+    await expect(page.getByTestId('move-list').locator('li')).toHaveCount(0);
+    await expect(page.getByTestId('square-e2')).toHaveAttribute('aria-label', 'e2, weißer Bauer');
+    await expect(page.getByTestId('square-e4')).toHaveAttribute('aria-label', 'e4, leeres Feld');
+    await expect(page.getByTestId('game-status')).toHaveText('Weiß am Zug');
+    await expect(page.getByTestId('engine-elo')).toHaveValue('1800');
+    await expect(page.getByTestId('restart-confirm')).toHaveCount(0);
+  });
+
+  test('keeps the game when the restart is cancelled', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('square-e2').click();
+    await page.getByTestId('square-e4').click();
+
+    await page.getByRole('button', { name: 'Neustart' }).click();
+    await page.getByTestId('restart-cancel').click();
+
+    await expect(page.getByTestId('restart-confirm')).toHaveCount(0);
+    await expect(page.getByTestId('square-e4')).toHaveAttribute('aria-label', 'e4, weißer Bauer');
+    await expect(page.getByTestId('move-list')).toContainText('e4');
+  });
+
+  test('restarting while Stockfish is thinking discards its move', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('engine-status')).toHaveText('Stockfish: Bereit', {
+      timeout: 10000,
+    });
+    await page.getByTestId('square-e2').click();
+    await page.getByTestId('square-e4').click();
+    await expect(page.getByTestId('engine-status')).toHaveText('Stockfish: Analyse läuft');
+
+    await page.getByRole('button', { name: 'Neustart' }).click();
+    await page.getByTestId('restart-confirm').click();
+
+    await expect(page.getByTestId('move-list').locator('li')).toHaveCount(0);
+    await page.getByTestId('square-d2').click();
+    await page.getByTestId('square-d4').click();
+    await expect(page.getByTestId('square-d4')).toHaveAttribute('aria-label', 'd4, weißer Bauer');
+    await expect(page.getByTestId('move-list').locator('li').first()).toHaveText(/d4/);
+  });
+
   test('rejects an invalid move without changing the position', async ({ page }) => {
     await page.goto('/');
 

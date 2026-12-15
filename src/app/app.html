@@ -26,6 +26,27 @@
     </label>
     <p class="engine-elo-value" data-testid="engine-elo-value">Stockfish-ELO: {{ engineElo() }}</p>
 
+    <div class="restart-control">
+      @if (confirmingRestart()) {
+        <span id="restart-question">Partie wirklich neu starten?</span>
+        <button
+          type="button"
+          data-testid="restart-confirm"
+          aria-describedby="restart-question"
+          (click)="confirmRestart()"
+        >
+          Ja, neu starten
+        </button>
+        <button type="button" data-testid="restart-cancel" (click)="cancelRestart()">
+          Abbrechen
+        </button>
+      } @else {
+        <button type="button" data-testid="restart-button" (click)="requestRestart()">
+          Neustart
+        </button>
+      }
+    </div>
+
     <div class="board" data-testid="board" role="grid" aria-label="Schachbrett, Weiß unten">
       @for (square of squares(); track square.name) {
         <button

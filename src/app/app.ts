@@ -46,6 +46,7 @@ export class App implements OnDestroy {
   protected readonly activeColor = computed(() => this.position().activeColor);
   protected readonly moves = signal<string[]>([]);
   protected readonly invalidMove = signal(false);
+  protected readonly confirmingRestart = signal(false);
   protected readonly engineStatus = signal<EngineStatus>('loading');
   protected readonly engineResult = signal<string | null>(null);
   protected readonly engineElo = signal<StockfishElo>(1400);
@@ -150,6 +151,25 @@ export class App implements OnDestroy {
 
     this.invalidMove.set(true);
     this.selectedSquare.set(square?.piece?.color === this.activeColor() ? name : null);
+  }
+
+  protected requestRestart(): void {
+    this.confirmingRestart.set(true);
+  }
+
+  protected cancelRestart(): void {
+    this.confirmingRestart.set(false);
+  }
+
+  protected confirmRestart(): void {
+    this.analysisVersion += 1;
+    this.engineClient?.cancel();
+    this.position.set(createInitialPosition());
+    this.moves.set([]);
+    this.selectedSquare.set(null);
+    this.invalidMove.set(false);
+    this.engineResult.set(null);
+    this.confirmingRestart.set(false);
   }
 
   protected setEngineElo(elo: StockfishElo): void {

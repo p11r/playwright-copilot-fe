@@ -99,7 +99,7 @@ Die aktuelle Stellung ist die Quelle der Wahrheit. Brettdarstellung, Zugliste, a
   - `board`
   - `square-a1` bis `square-h8`
   - `piece-white-king`, `piece-black-pawn` und entsprechende Figurenmerkmale als semantische Test-Locators; Feld-IDs bleiben eindeutig
-  - `move-list`, `game-status`, `engine-status`, `new-game`
+  - `move-list`, `game-status`, `engine-status`, `restart-button`, `restart-confirm`, `restart-cancel`
   - `engine-elo`, `engine-elo-value`
 - Ein Feld ist als interaktives Element mit zugänglichem Namen wie `a1, weißes Feld` oder `e4, schwarzes Feld` bedienbar.
 - Tests beschreiben Nutzerverhalten, zum Beispiel „Weiß zieht den Bauern von e2 nach e4“, nicht interne Methodenaufrufe.

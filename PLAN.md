@@ -92,6 +92,7 @@ Playwright-Tests verwenden stabile Rollen, zugängliche Namen und semantische `d
 - [x] Während des Engine-Zugs Eingaben korrekt sperren oder eindeutig als wartend anzeigen.
 - [x] Engine-Zug erst nach Legalitätsprüfung in den Spielzustand übernehmen.
 - [ ] Abbruch und Spielende gegen Engine testen.
+- [x] Neustart-Button mit Bestätigung setzt Partie zurück, verwirft laufende Analyse und behält die ELO.
 
 ## Phase 6 – Qualität und Auslieferung
 

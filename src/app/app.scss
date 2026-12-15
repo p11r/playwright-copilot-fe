@@ -75,6 +75,27 @@ h1 {
   font-size: 0.875rem;
 }
 
+.restart-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: #172033;
+  font-weight: 600;
+}
+
+.restart-control button {
+  border: 1px solid #94a3b8;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
 .engine-status {
   margin: 1rem 0 0;
   font-size: 0.875rem;
